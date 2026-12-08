@@ -71,3 +71,56 @@ prepare:
   test_size: 0.2
   seed: 42
   min_class_count_per_split: 1
+train:
+  output_dir: data/models
+  train_data: data/processed/train.csv
+  tracking_uri: http://127.0.0.1:5001
+  experiment_name: TitleRouter
+  registered_model_name: titlerouter
+  tuning_validation_size: 0.2
+  seed: 42
+  candidates:
+    - ngram_range: [1, 1]
+      C: 0.5
+      class_weight: null
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+    - ngram_range: [1, 1]
+      C: 2.0
+      class_weight: null
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+    - ngram_range: [1, 2]
+      C: 0.5
+      class_weight: null
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+    - ngram_range: [1, 2]
+      C: 2.0
+      class_weight: balanced
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+    - ngram_range: [1, 2]
+      C: 4.0
+      class_weight: balanced
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+    - ngram_range: [1, 3]
+      C: 2.0
+      class_weight: balanced
+      min_df: 1
+      max_features: 50000
+      max_iter: 1000
+evaluate:
+  validation_data: data/processed/validation.csv
+  test_data: data/processed/test.csv
+  max_review_rate: 0.25
+  review_threshold: 0.2604959154439242
+  calibration_bins: 10
+  quality_gate:
+    min_macro_f1: 0.6

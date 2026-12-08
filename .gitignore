@@ -21,6 +21,8 @@ reports/
 *.log
 .dvc/cache/
 data/processed/
+data/models/
+data/reviews.sqlite3*
 data/raw/*
 !data/raw/.gitkeep
 !data/raw/*.dvc

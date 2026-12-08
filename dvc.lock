@@ -88,3 +88,143 @@ stages:
       md5: 029722afd25ed2311d8e8c7bdeab686d.dir
       size: 751997
       nfiles: 4
+  train:
+    cmd: python -m src.train.train --config params.yaml
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: d425fdbda75ae9ffed30bec55545b805
+      size: 487172
+    - path: src/train/model.py
+      hash: md5
+      md5: b63e83b25da8622ec7788f6f9ec2c333
+      size: 5065
+    - path: src/train/train.py
+      hash: md5
+      md5: 0b3505750911e9e6d7b3e44dbafcac49
+      size: 5993
+    params:
+      params.yaml:
+        prepare.allowed_labels:
+        - computer_science
+        - mathematics
+        - physics
+        - biology
+        - economics
+        - finance
+        - engineering
+        - statistics
+        prepare.source.dataset_id: open-index/open-arxiv
+        train:
+          output_dir: data/models
+          train_data: data/processed/train.csv
+          tracking_uri: http://127.0.0.1:5001
+          experiment_name: TitleRouter
+          registered_model_name: titlerouter
+          tuning_validation_size: 0.2
+          seed: 42
+          candidates:
+          - ngram_range:
+            - 1
+            - 1
+            C: 0.5
+            class_weight:
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+          - ngram_range:
+            - 1
+            - 1
+            C: 2.0
+            class_weight:
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+          - ngram_range:
+            - 1
+            - 2
+            C: 0.5
+            class_weight:
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+          - ngram_range:
+            - 1
+            - 2
+            C: 2.0
+            class_weight: balanced
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+          - ngram_range:
+            - 1
+            - 2
+            C: 4.0
+            class_weight: balanced
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+          - ngram_range:
+            - 1
+            - 3
+            C: 2.0
+            class_weight: balanced
+            min_df: 1
+            max_features: 50000
+            max_iter: 1000
+    outs:
+    - path: data/models
+      hash: md5
+      md5: 7106d31c9752a5cc4dbbe70fbeb128d6.dir
+      size: 724020
+      nfiles: 2
+  evaluate:
+    cmd: python -m src.evaluate.evaluate --config params.yaml
+    deps:
+    - path: data/models
+      hash: md5
+      md5: 7106d31c9752a5cc4dbbe70fbeb128d6.dir
+      size: 724020
+      nfiles: 2
+    - path: data/processed/test.csv
+      hash: md5
+      md5: f48aaf74efb6a79bc9c5907c425dbb04
+      size: 135939
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: ec1497f432e8014de1bdef0bdfa99d54
+      size: 68878
+    - path: src/evaluate/evaluate.py
+      hash: md5
+      md5: d6212ad7a0c518e207b17f94594894d8
+      size: 9066
+    - path: src/train/model.py
+      hash: md5
+      md5: b63e83b25da8622ec7788f6f9ec2c333
+      size: 5065
+    params:
+      params.yaml:
+        evaluate:
+          validation_data: data/processed/validation.csv
+          test_data: data/processed/test.csv
+          max_review_rate: 0.25
+          review_threshold: 0.2604959154439242
+          calibration_bins: 10
+          quality_gate:
+            min_macro_f1: 0.6
+        prepare.allowed_labels:
+        - computer_science
+        - mathematics
+        - physics
+        - biology
+        - economics
+        - finance
+        - engineering
+        - statistics
+        train.registered_model_name: titlerouter
+        train.tracking_uri: http://127.0.0.1:5001
+    outs:
+    - path: reports/phase2/evaluation.json
+      hash: md5
+      md5: 66b74ddf725e25aaa11c55a3c85b377b
+      size: 5212

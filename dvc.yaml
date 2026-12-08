@@ -7,3 +7,30 @@ stages:
       - prepare
     outs:
       - data/processed
+  train:
+    cmd: python -m src.train.train --config params.yaml
+    deps:
+      - src/train/model.py
+      - src/train/train.py
+      - data/processed/train.csv
+    params:
+      - train
+      - prepare.allowed_labels
+      - prepare.source.dataset_id
+    outs:
+      - data/models
+  evaluate:
+    cmd: python -m src.evaluate.evaluate --config params.yaml
+    deps:
+      - src/train/model.py
+      - src/evaluate/evaluate.py
+      - data/models
+      - data/processed/validation.csv
+      - data/processed/test.csv
+    params:
+      - evaluate
+      - train.tracking_uri
+      - train.registered_model_name
+      - prepare.allowed_labels
+    metrics:
+      - reports/phase2/evaluation.json

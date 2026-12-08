@@ -6,12 +6,14 @@ automatically; low-confidence predictions are intended for human review.
 
 ## Status
 
-Phase 1 foundation is in progress. The team approved a pinned Open arXiv
-dataset revision and a restrictive item-level license filter; the DVC source
-and eight-label category mapping are configured in `params.yaml`. The approved
-source preparation has passed, producing 2,766 train, 395 validation, 790 test,
-and 400 drift rows. Offline tests use a small synthetic fixture, and local
-MLflow in kind is healthy. Dataset details and license notes are in
+Phase 1 is complete; the Phase 2 baseline, calibrated review flow, and local
+kind API are implemented. The
+approved, pinned Open arXiv source uses an item-level CC0/plain-CC-BY filter
+and an eight-label category mapping in `params.yaml`. Preparation produces
+2,766 train, 395 validation, 790 test, and 400 drift rows. The champion model
+is in local MLflow; the API is deployed to kind with two ready replicas.
+Offline tests use a small synthetic fixture. Dataset details
+and license notes are in
 [`docs/data.md`](docs/data.md); generated data stay local and out of Git.
 
 The initial DVC/MLflow/FastAPI/Kubernetes patterns are adapted from
@@ -24,8 +26,9 @@ specific behavior and any deviations are tracked in
 - `data/` — DVC-managed raw and generated data
 - `docs/` — requirements, architecture, and data source decisions
 - `k8s/` — local MLflow deployment for kind
-- `scripts/` — local cluster bootstrap and MLflow port-forward
+- `scripts/` — local cluster bootstrap, port-forwards, and kind deployment
 - `src/data/` — preparation and split logic
+- `src/train/`, `src/evaluate/`, `src/serving/` — baseline, quality gate, and API
 - `tests/` — data-contract tests and synthetic fixtures
 - `.github/workflows/` — CI workflow
 
@@ -48,9 +51,13 @@ python -m pytest -q
 ```
 
 The fixture data is synthetic and is checked in only to make the preparation
-stage reproducible offline. Real source data will be configured only after the
-dataset and licensing approach in `docs/data.md` is approved. Generated data,
-model files, local environments, and the tutorial directory are git-ignored.
+stage reproducible offline. The approved real-data preparation requires
+Hugging Face access. To train, evaluate, and register the baseline in local
+MLflow, start the cluster and keep the port-forward running in another
+terminal, then run `python -m dvc repro train evaluate`.
+
+Generated data, model files, local environments, and the tutorial directory
+are git-ignored.
 
 ## Local MLflow in kind
 
@@ -70,7 +77,33 @@ In another terminal, keep the MLflow port-forward running:
 Then open <http://127.0.0.1:5001>. This local development deployment has no
 authentication and must not be exposed outside the machine.
 
+## Local API in kind
+
+With the champion registered in local MLflow, build and deploy the API image
+directly into the existing kind cluster. The script uses `kind load`; it does
+not push the image to an external registry:
+
+```bash
+./scripts/deploy-local.sh
+```
+
+In another terminal:
+
+```bash
+./scripts/port-forward-titlerouter.sh
+curl http://127.0.0.1:8000/health
+curl -X POST http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Quantum field theory and particle physics"}'
+```
+
+The API exposes `/metrics` for Prometheus and `/review` for pending low-
+confidence predictions. Submit corrected labels with `POST /review/{review_id}`.
+The review queue is persisted in a local PVC. These endpoints are unauthenticated
+and are for the isolated local cluster only.
+
 ## Project requirements
 
 See [`docs/requirements.md`](docs/requirements.md) for functional and
-non-functional targets and their planned evidence.
+non-functional targets and their evidence. See [`docs/model_card.md`](docs/model_card.md)
+for the baseline model and calibration results.

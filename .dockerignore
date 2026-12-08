@@ -1,0 +1,12 @@
+.git
+.dvc
+.dvcignore
+.venv
+__pycache__
+*.py[cod]
+data
+docs
+mlruns
+reports
+tests
+*.sqlite3
