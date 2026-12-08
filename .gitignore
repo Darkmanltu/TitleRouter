@@ -1,0 +1,34 @@
+# Local environments
+.venv/
+venv/
+tutorial/
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Experiment and generated artifacts
+mlruns/
+mlartifacts/
+mlflow.db
+models/
+reports/
+*.log
+.dvc/cache/
+data/processed/
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/*.dvc
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Local execution plan (kept outside the project deliverables)
+/TitleRouter – Execution Plan (team-final).md

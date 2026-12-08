@@ -1,0 +1,9 @@
+stages:
+  prepare:
+    cmd: python -m src.data.prepare --config params.yaml
+    deps:
+      - src/data/prepare.py
+    params:
+      - prepare
+    outs:
+      - data/processed

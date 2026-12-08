@@ -1,0 +1,73 @@
+prepare:
+  source:
+    type: hf
+    dataset_id: open-index/open-arxiv
+    revision: 2c4a95d5fbe68ec3b156674a412dbfcccb59abe9
+    data_files:
+      - data/2024/2024-01.parquet
+      - data/2024/2024-04.parquet
+      - data/2024/2024-07.parquet
+      - data/2024/2024-10.parquet
+      - data/2024/2024-12.parquet
+      - data/2025/2025-01.parquet
+      - data/2025/2025-04.parquet
+      - data/2025/2025-07.parquet
+      - data/2025/2025-10.parquet
+      - data/2025/2025-12.parquet
+    split: train
+    title_column: title
+    label_column: categories
+    date_column: update_date
+    license_column: license
+    id_column: id
+    seed: 42
+    max_samples_per_label: 500
+  drift_source:
+    type: hf
+    dataset_id: open-index/open-arxiv
+    revision: 2c4a95d5fbe68ec3b156674a412dbfcccb59abe9
+    data_files:
+      - data/2026/2026-01.parquet
+      - data/2026/2026-02.parquet
+      - data/2026/2026-03.parquet
+    split: train
+    title_column: title
+    label_column: categories
+    date_column: null
+    license_column: license
+    id_column: id
+    seed: 42
+    max_samples_per_label: 50
+  allowed_labels:
+    - computer_science
+    - mathematics
+    - physics
+    - biology
+    - economics
+    - finance
+    - engineering
+    - statistics
+  label_map: {}
+  category_prefix_map:
+    cs.: computer_science
+    math.: mathematics
+    astro-ph: physics
+    cond-mat: physics
+    gr-qc: physics
+    hep-: physics
+    math-ph: physics
+    nlin.: physics
+    nucl-: physics
+    physics.: physics
+    quant-ph: physics
+    q-bio.: biology
+    econ.: economics
+    q-fin.: finance
+    eess.: engineering
+    stat.: statistics
+  fallback_label: null
+  date_column: update_date
+  validation_size: 0.1
+  test_size: 0.2
+  seed: 42
+  min_class_count_per_split: 1
