@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import time
@@ -18,6 +19,7 @@ from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
     Counter,
+    Gauge,
     Histogram,
     generate_latest,
 )
@@ -96,6 +98,7 @@ class ReviewItem(BaseModel):
 def create_app(
     model_loader: Callable[[], tuple[Any, float]] = load_champion,
     review_db_path: Path | None = None,
+    drift_summary_path: Path | None = None,
 ) -> FastAPI:
     registry = CollectorRegistry()
     request_count = Counter(
@@ -127,8 +130,26 @@ def create_app(
         ["label"],
         registry=registry,
     )
+    drift_share = Gauge(
+        "titlerouter_drift_share",
+        "Share of monitored features reported as drifted",
+        registry=registry,
+    )
+    drift_detected = Gauge(
+        "titlerouter_drift_detected",
+        "Whether the latest Evidently report exceeded its drift threshold",
+        registry=registry,
+    )
+    drift_share.set(float("nan"))
+    drift_detected.set(float("nan"))
     database_path = review_db_path or Path(
         os.environ.get("REVIEW_DB_PATH", "data/reviews.sqlite3")
+    )
+    drift_path = drift_summary_path or Path(
+        os.environ.get(
+            "DRIFT_SUMMARY_PATH",
+            "/var/run/titlerouter-drift/drift_summary.json",
+        )
     )
     store = ReviewStore(database_path)
 
@@ -172,6 +193,17 @@ def create_app(
 
     @app.get("/metrics")
     def metrics() -> Response:
+        if drift_path.is_file():
+            summary = json.loads(drift_path.read_text(encoding="utf-8"))
+            share = float(summary["drift_share"])
+            alert = bool(summary["alert"])
+            if not np.isfinite(share) or not 0 <= share <= 1:
+                raise ValueError("Drift summary share must be a probability")
+            drift_share.set(share)
+            drift_detected.set(float(alert))
+        else:
+            drift_share.set(float("nan"))
+            drift_detected.set(float("nan"))
         return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
     @app.post("/predict", response_model=PredictionResponse)

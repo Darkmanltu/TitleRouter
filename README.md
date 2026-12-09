@@ -102,6 +102,52 @@ confidence predictions. Submit corrected labels with `POST /review/{review_id}`.
 The review queue is persisted in a local PVC. These endpoints are unauthenticated
 and are for the isolated local cluster only.
 
+## Phase 3 observability and operations
+
+The local monitoring assets include a Prometheus/Grafana dashboard, latency
+and review-share alerts, a manual Evidently comparison, and a CPU HPA. The
+single-node kind cluster already runs MLflow and the API; check its available
+memory before installing the monitoring stack. Helm is required:
+
+```bash
+./scripts/install-monitoring.sh
+./scripts/install-metrics-server.sh
+kubectl --context kind-mlops apply -f k8s/base/hpa.yaml
+```
+
+Generate and publish the prepared-dataset drift report:
+
+```bash
+python -m pip install -r requirements-drift.txt
+python -m src.drift.report
+./scripts/publish-drift-metrics.sh
+```
+
+For alert demonstrations, keep the API and Prometheus port-forwards running:
+
+```bash
+python scripts/demo-review-alert.py
+python scripts/demo-drift-alert.py
+```
+
+The review-alert helper removes only the rows it generated. The drift-alert
+helper restores the real prepared-set summary after firing. Generate the
+submission report after collecting final evidence:
+
+```bash
+python -m scripts.generate_phase3_report
+```
+
+For an NFR measurement, run the load generator inside the cluster so requests
+go through the Kubernetes Service and can reach all replicas:
+
+```bash
+./scripts/run-load-test-in-cluster.sh
+```
+
+See [`docs/runbook.md`](docs/runbook.md) for dashboard access, alert
+interpretation, policy verification, recovery, and rollback commands.
+
 ## Project requirements
 
 See [`docs/requirements.md`](docs/requirements.md) for functional and

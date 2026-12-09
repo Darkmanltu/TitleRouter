@@ -4,8 +4,8 @@
 
 The Phase 2 champion candidate is a scikit-learn pipeline with word-level TF-IDF
 features and multinomial Logistic Regression. The model was registered in local
-MLflow as `titlerouter` version 1 and promoted to the `champion` alias after
-passing the revised quality gate.
+MLflow as `titlerouter` version 2 on the latest DVC reproduction and promoted
+to the `champion` alias after passing the revised quality gate.
 
 ## 2. Intended use
 
@@ -41,8 +41,9 @@ macro-F1 was 0.6034.
 ## 6. Evaluation and quality gate
 
 The temporal test split is held out from parameter selection and threshold
-calibration. Model version 1 scored 0.6276 macro-F1, 0.6281 weighted-F1, and
-0.6266 accuracy on that split. The revised minimum macro-F1 gate is 0.60.
+calibration. The latest registered model scored 0.6276 macro-F1, 0.6281
+weighted-F1, and 0.6266 accuracy on that split. The revised minimum macro-F1
+gate is 0.60.
 
 | Domain | Test F1 |
 | --- | ---: |
@@ -92,6 +93,12 @@ class distribution. Re-evaluate the threshold and quality gate after changes
 to the source revision, shard selection, taxonomy, or training features.
 Promote a new model only after it passes the configured quality gate; retain
 the prior MLflow version for rollback.
+
+The current Evidently report compares title-derived features and label
+distribution in the training reference (2,766 rows) with the prepared 2026
+drift set (400 rows). It found 2 of 7 features drifted (share 0.2857), below
+the configured 0.30 alert threshold. This report is a fixed dataset comparison,
+not continuous monitoring of live inference traffic.
 
 ## 11. Reproducibility
 

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -67,3 +68,23 @@ def test_health_and_prediction_input_validation(tmp_path: Path) -> None:
         assert client.get("/health").json() == {"status": "ok"}
         assert client.post("/predict", json={"title": "  "}).status_code == 422
         assert client.post("/predict", json={"title": "x" * 501}).status_code == 422
+
+
+def test_metrics_expose_latest_drift_summary(tmp_path: Path) -> None:
+    drift_summary = tmp_path / "drift_summary.json"
+    app = create_app(
+        model_loader=lambda: (FakeModel(), 0.6),
+        review_db_path=tmp_path / "reviews.sqlite3",
+        drift_summary_path=drift_summary,
+    )
+
+    with TestClient(app) as client:
+        before_report = client.get("/metrics")
+        assert "titlerouter_drift_share NaN" in before_report.text
+
+        drift_summary.write_text(
+            json.dumps({"drift_share": 0.375, "alert": True}), encoding="utf-8"
+        )
+        after_report = client.get("/metrics")
+        assert "titlerouter_drift_share 0.375" in after_report.text
+        assert "titlerouter_drift_detected 1.0" in after_report.text

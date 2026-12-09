@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: titlerouter-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  titlerouter-overview.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "graphTooltip": 0,
+      "panels": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "id": 1,
+          "targets": [{"expr": "sum by (route) (rate(titlerouter_http_requests_total[5m]))", "legendFormat": "{{route}}", "refId": "A"}],
+          "title": "HTTP request rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "id": 2,
+          "targets": [{"expr": "sum(rate(titlerouter_http_errors_total[5m])) / clamp_min(sum(rate(titlerouter_http_requests_total[5m])), 1e-9)", "legendFormat": "error share", "refId": "A"}],
+          "title": "HTTP error share",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "id": 3,
+          "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(titlerouter_http_request_duration_seconds_bucket{route=\"/predict\",method=\"POST\"}[5m])))", "legendFormat": "p95", "refId": "A"}],
+          "title": "Prediction p95 latency",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "id": 4,
+          "targets": [{"expr": "sum(rate(titlerouter_low_confidence_predictions_total[5m])) / clamp_min(sum(rate(titlerouter_predictions_total[5m])), 1e-9)", "legendFormat": "review share", "refId": "A"}],
+          "title": "Low-confidence review share",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16},
+          "id": 5,
+          "targets": [{"expr": "sum by (label) (rate(titlerouter_predictions_total[5m]))", "legendFormat": "{{label}}", "refId": "A"}],
+          "title": "Predictions by class",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24},
+          "id": 6,
+          "targets": [{"expr": "titlerouter_drift_share", "legendFormat": "drifted feature share", "refId": "A"}],
+          "title": "Evidently reference-to-current drift share",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "15s",
+      "schemaVersion": 39,
+      "tags": ["titlerouter"],
+      "time": {"from": "now-1h", "to": "now"},
+      "title": "TitleRouter Overview",
+      "uid": "titlerouter-overview",
+      "version": 1
+    }

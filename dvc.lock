@@ -228,3 +228,27 @@ stages:
       hash: md5
       md5: 66b74ddf725e25aaa11c55a3c85b377b
       size: 5212
+  drift:
+    cmd: python -m src.drift.report --config params.yaml
+    deps:
+    - path: data/processed/drift_set.csv
+      hash: md5
+      md5: 43c21b7e1aed84562bec682efe21f15f
+      size: 60008
+    - path: data/processed/train.csv
+      hash: md5
+      md5: d425fdbda75ae9ffed30bec55545b805
+      size: 487172
+    - path: src/drift/report.py
+      hash: md5
+      md5: cc5718a02f2798546684510f102a6d0f
+      size: 6028
+    params:
+      params.yaml:
+        monitoring.drift_share_threshold: 0.3
+    outs:
+    - path: reports/phase3/drift
+      hash: md5
+      md5: 49d602f4d0ca25a209801ad015c2a046.dir
+      size: 4072907
+      nfiles: 3

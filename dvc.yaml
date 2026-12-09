@@ -34,3 +34,13 @@ stages:
       - prepare.allowed_labels
     metrics:
       - reports/phase2/evaluation.json
+  drift:
+    cmd: python -m src.drift.report --config params.yaml
+    deps:
+      - src/drift/report.py
+      - data/processed/train.csv
+      - data/processed/drift_set.csv
+    params:
+      - monitoring.drift_share_threshold
+    outs:
+      - reports/phase3/drift

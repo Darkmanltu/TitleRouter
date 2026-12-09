@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: titlerouter-load-test
+  namespace: titlerouter
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app: titlerouter-load-test
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: load-test
+          image: titlerouter:phase3
+          imagePullPolicy: Never
+          command:
+            - python
+            - /opt/load-test/load-test.py
+          args:
+            - --url
+            - http://titlerouter.titlerouter.svc.cluster.local:8000
+            - --duration
+            - "$(LOAD_TEST_DURATION)"
+            - --rps
+            - "$(LOAD_TEST_RPS)"
+          env:
+            - name: LOAD_TEST_DURATION
+              valueFrom:
+                configMapKeyRef:
+                  name: titlerouter-load-test-settings
+                  key: duration
+            - name: LOAD_TEST_RPS
+              valueFrom:
+                configMapKeyRef:
+                  name: titlerouter-load-test-settings
+                  key: rps
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: load-test-code
+              mountPath: /opt/load-test
+              readOnly: true
+      volumes:
+        - name: load-test-code
+          configMap:
+            name: titlerouter-load-test-code

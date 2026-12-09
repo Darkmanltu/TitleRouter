@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 KIND_CLUSTER="${KIND_CLUSTER:-mlops}"
-IMAGE="${TITLEROUTER_IMAGE:-titlerouter:phase2}"
+IMAGE="${TITLEROUTER_IMAGE:-titlerouter:phase3}"
 CONTEXT="kind-${KIND_CLUSTER}"
 
 if ! command -v docker >/dev/null 2>&1 || ! command -v kind >/dev/null 2>&1; then

@@ -24,6 +24,8 @@ kind: Deployment
 metadata:
   name: titlerouter
   namespace: titlerouter
+  labels:
+    app: titlerouter
 spec:
   replicas: 2
   selector:
@@ -44,7 +46,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: titlerouter:phase2
+          image: titlerouter:phase3
           imagePullPolicy: Never
           ports:
             - name: http
@@ -56,6 +58,14 @@ spec:
               value: titlerouter
             - name: REVIEW_DB_PATH
               value: /var/lib/titlerouter/reviews.sqlite3
+            - name: DRIFT_SUMMARY_PATH
+              value: /var/run/titlerouter-drift/drift_summary.json
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+            - name: OMP_NUM_THREADS
+              value: "1"
+            - name: MKL_NUM_THREADS
+              value: "1"
           startupProbe:
             httpGet:
               path: /health
@@ -95,6 +105,9 @@ spec:
               mountPath: /var/lib/titlerouter
             - name: tmp
               mountPath: /tmp
+            - name: drift-metrics
+              mountPath: /var/run/titlerouter-drift
+              readOnly: true
       volumes:
         - name: review-data
           persistentVolumeClaim:
@@ -102,12 +115,21 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi
+        - name: drift-metrics
+          configMap:
+            name: titlerouter-drift
+            optional: true
+            items:
+              - key: drift_summary.json
+                path: drift_summary.json
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: titlerouter
   namespace: titlerouter
+  labels:
+    app: titlerouter
 spec:
   selector:
     app: titlerouter

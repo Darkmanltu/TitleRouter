@@ -46,9 +46,17 @@ Kubernetes
   probes, resource limits, read-only root filesystems, and no external image
   push.
 - **Observability:** Prometheus and Grafana dashboards, alerts, and a drift
-  report.
+  report. The API exposes request/error/latency, review, class, and latest
+  Evidently drift-summary metrics. The manual report compares the training set
+  with the prepared drift set; it is not a continuous live-traffic monitor.
 - **Delivery:** GitHub Actions for linting, tests, real-data model quality gate,
   and container build. Images are not pushed externally.
+
+Phase 3 adds Helm values and manifests for a resource-limited local
+kube-prometheus-stack, a ServiceMonitor, Prometheus alert rules, a Grafana
+dashboard, an optional metrics-server/HPA path, and a standard-library load
+test. The monitoring stack is an opt-in install because the existing single
+kind node also hosts MLflow and both API replicas.
 
 ## Decisions and limitations
 

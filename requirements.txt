@@ -1,6 +1,6 @@
 dvc==3.67.1
 datasets>=2.19
-mlflow==3.15.2
+mlflow==3.17.0
 matplotlib>=3.8
 pandas>=2.0
 pyyaml>=6.0
